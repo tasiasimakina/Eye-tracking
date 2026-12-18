@@ -175,6 +175,7 @@ var validation_trialClock;
 var val_dot;
 var stim_trialClock;
 var stim_image;
+var text;
 var globalClock;
 var routineTimer;
 async function experimentInit() {
@@ -331,6 +332,18 @@ async function experimentInit() {
     flipHoriz : false, flipVert : false,
     texRes : 128.0, interpolate : true, depth : 0.0 
   });
+  text = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'text',
+    text: '+',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0, 0], draggable: false, height: 0.05,  wrapWidth: undefined, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('white'),  opacity: undefined,
+    depth: -2.0 
+  });
+  
   // Create some handy timers
   globalClock = new util.Clock();  // to track the time since experiment started
   routineTimer = new util.CountdownTimer();  // to track time remaining of each (non-slip) routine
@@ -1367,7 +1380,7 @@ function stim_trialRoutineBegin(snapshot) {
     // keep track of whether this Routine was forcibly ended
     routineForceEnded = false;
     stim_trialClock.reset(routineTimer.getTime());
-    routineTimer.add(5.000000);
+    routineTimer.add(8.000000);
     stim_trialMaxDurationReached = false;
     // update component parameters for each repeat
     stim_image.setImage(stim_file);
@@ -1384,6 +1397,7 @@ function stim_trialRoutineBegin(snapshot) {
     // keep track of which components have finished
     stim_trialComponents = [];
     stim_trialComponents.push(stim_image);
+    stim_trialComponents.push(text);
     
     for (const thisComponent of stim_trialComponents)
       if ('status' in thisComponent)
@@ -1403,7 +1417,7 @@ function stim_trialRoutineEachFrame() {
     // update/draw components on each frame
     
     // *stim_image* updates
-    if (t >= 0.0 && stim_image.status === PsychoJS.Status.NOT_STARTED) {
+    if (t >= 1.5 && stim_image.status === PsychoJS.Status.NOT_STARTED) {
       // keep track of start time/frame for later
       stim_image.tStart = t;  // (not accounting for frame time here)
       stim_image.frameNStart = frameN;  // exact frame index
@@ -1416,7 +1430,7 @@ function stim_trialRoutineEachFrame() {
     if (stim_image.status === PsychoJS.Status.STARTED) {
     }
     
-    frameRemains = 0.0 + 5.0 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
+    frameRemains = 1.5 + 6.5 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
     if (stim_image.status === PsychoJS.Status.STARTED && t >= frameRemains) {
       // keep track of stop time/frame for later
       stim_image.tStop = t;  // not accounting for scr refresh
@@ -1424,6 +1438,31 @@ function stim_trialRoutineEachFrame() {
       // update status
       stim_image.status = PsychoJS.Status.FINISHED;
       stim_image.setAutoDraw(false);
+    }
+    
+    
+    // *text* updates
+    if (t >= 0.0 && text.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      text.tStart = t;  // (not accounting for frame time here)
+      text.frameNStart = frameN;  // exact frame index
+      
+      text.setAutoDraw(true);
+    }
+    
+    
+    // if text is active this frame...
+    if (text.status === PsychoJS.Status.STARTED) {
+    }
+    
+    frameRemains = 0.0 + 1.5 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
+    if (text.status === PsychoJS.Status.STARTED && t >= frameRemains) {
+      // keep track of stop time/frame for later
+      text.tStop = t;  // not accounting for scr refresh
+      text.frameNStop = frameN;  // exact frame index
+      // update status
+      text.status = PsychoJS.Status.FINISHED;
+      text.setAutoDraw(false);
     }
     
     // check for quit (typically the Esc key)
@@ -1469,7 +1508,7 @@ function stim_trialRoutineEnd(snapshot) {
         routineTimer.reset();} else if (stim_trialMaxDurationReached) {
         stim_trialClock.add(stim_trialMaxDuration);
     } else {
-        stim_trialClock.add(5.000000);
+        stim_trialClock.add(8.000000);
     }
     // Routines running outside a loop should always advance the datafile row
     if (currentLoop === psychoJS.experiment) {
