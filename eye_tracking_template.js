@@ -96,6 +96,7 @@ flowScheduler.add(stim_loopLoopScheduler);
 flowScheduler.add(stim_loopLoopEnd);
 
 
+
 flowScheduler.add(quitPsychoJS, 'Thank you for your patience.', true);
 
 // quit if user presses Cancel in dialog box:
@@ -173,9 +174,10 @@ var validation_text;
 var mouse_4;
 var validation_trialClock;
 var val_dot;
+var fixClock;
+var text_2;
 var stim_trialClock;
 var stim_image;
-var text;
 var globalClock;
 var routineTimer;
 async function experimentInit() {
@@ -317,6 +319,20 @@ async function experimentInit() {
     interpolate: true, 
   });
   
+  // Initialize components for Routine "fix"
+  fixClock = new util.Clock();
+  text_2 = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'text_2',
+    text: '+',
+    font: 'Arial',
+    units: undefined, 
+    pos: [0, 0], draggable: false, height: 0.05,  wrapWidth: undefined, ori: 0.0,
+    languageStyle: 'LTR',
+    color: new util.Color('white'),  opacity: undefined,
+    depth: 0.0 
+  });
+  
   // Initialize components for Routine "stim_trial"
   stim_trialClock = new util.Clock();
   stim_image = new visual.ImageStim({
@@ -332,18 +348,6 @@ async function experimentInit() {
     flipHoriz : false, flipVert : false,
     texRes : 128.0, interpolate : true, depth : 0.0 
   });
-  text = new visual.TextStim({
-    win: psychoJS.window,
-    name: 'text',
-    text: '+',
-    font: 'Arial',
-    units: undefined, 
-    pos: [0, 0], draggable: false, height: 0.05,  wrapWidth: undefined, ori: 0.0,
-    languageStyle: 'LTR',
-    color: new util.Color('white'),  opacity: undefined,
-    depth: -2.0 
-  });
-  
   // Create some handy timers
   globalClock = new util.Clock();  // to track the time since experiment started
   routineTimer = new util.CountdownTimer();  // to track time remaining of each (non-slip) routine
@@ -876,6 +880,9 @@ function stim_loopLoopBegin(stim_loopLoopScheduler, snapshot) {
     for (const thisStim_loop of stim_loop) {
       snapshot = stim_loop.getSnapshot();
       stim_loopLoopScheduler.add(importConditions(snapshot));
+      stim_loopLoopScheduler.add(fixRoutineBegin(snapshot));
+      stim_loopLoopScheduler.add(fixRoutineEachFrame());
+      stim_loopLoopScheduler.add(fixRoutineEnd(snapshot));
       stim_loopLoopScheduler.add(stim_trialRoutineBegin(snapshot));
       stim_loopLoopScheduler.add(stim_trialRoutineEachFrame());
       stim_loopLoopScheduler.add(stim_trialRoutineEnd(snapshot));
@@ -1366,6 +1373,122 @@ function validation_trialRoutineEnd(snapshot) {
 }
 
 
+var fixMaxDurationReached;
+var fixMaxDuration;
+var fixComponents;
+function fixRoutineBegin(snapshot) {
+  return async function () {
+    TrialHandler.fromSnapshot(snapshot); // ensure that .thisN vals are up to date
+    
+    //--- Prepare to start Routine 'fix' ---
+    t = 0;
+    frameN = -1;
+    continueRoutine = true; // until we're told otherwise
+    // keep track of whether this Routine was forcibly ended
+    routineForceEnded = false;
+    fixClock.reset(routineTimer.getTime());
+    routineTimer.add(1.500000);
+    fixMaxDurationReached = false;
+    // update component parameters for each repeat
+    psychoJS.experiment.addData('fix.started', globalClock.getTime());
+    fixMaxDuration = null
+    // keep track of which components have finished
+    fixComponents = [];
+    fixComponents.push(text_2);
+    
+    for (const thisComponent of fixComponents)
+      if ('status' in thisComponent)
+        thisComponent.status = PsychoJS.Status.NOT_STARTED;
+    return Scheduler.Event.NEXT;
+  }
+}
+
+
+var frameRemains;
+function fixRoutineEachFrame() {
+  return async function () {
+    //--- Loop for each frame of Routine 'fix' ---
+    // get current time
+    t = fixClock.getTime();
+    frameN = frameN + 1;// number of completed frames (so 0 is the first frame)
+    // update/draw components on each frame
+    
+    // *text_2* updates
+    if (t >= 0.0 && text_2.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      text_2.tStart = t;  // (not accounting for frame time here)
+      text_2.frameNStart = frameN;  // exact frame index
+      
+      text_2.setAutoDraw(true);
+    }
+    
+    
+    // if text_2 is active this frame...
+    if (text_2.status === PsychoJS.Status.STARTED) {
+    }
+    
+    frameRemains = 0.0 + 1.5 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
+    if (text_2.status === PsychoJS.Status.STARTED && t >= frameRemains) {
+      // keep track of stop time/frame for later
+      text_2.tStop = t;  // not accounting for scr refresh
+      text_2.frameNStop = frameN;  // exact frame index
+      // update status
+      text_2.status = PsychoJS.Status.FINISHED;
+      text_2.setAutoDraw(false);
+    }
+    
+    // check for quit (typically the Esc key)
+    if (psychoJS.experiment.experimentEnded || psychoJS.eventManager.getKeys({keyList:['escape']}).length > 0) {
+      return quitPsychoJS('The [Escape] key was pressed. Goodbye!', false);
+    }
+    
+    // check if the Routine should terminate
+    if (!continueRoutine) {  // a component has requested a forced-end of Routine
+      routineForceEnded = true;
+      return Scheduler.Event.NEXT;
+    }
+    
+    continueRoutine = false;  // reverts to True if at least one component still running
+    for (const thisComponent of fixComponents)
+      if ('status' in thisComponent && thisComponent.status !== PsychoJS.Status.FINISHED) {
+        continueRoutine = true;
+        break;
+      }
+    
+    // refresh the screen if continuing
+    if (continueRoutine && routineTimer.getTime() > 0) {
+      return Scheduler.Event.FLIP_REPEAT;
+    } else {
+      return Scheduler.Event.NEXT;
+    }
+  };
+}
+
+
+function fixRoutineEnd(snapshot) {
+  return async function () {
+    //--- Ending Routine 'fix' ---
+    for (const thisComponent of fixComponents) {
+      if (typeof thisComponent.setAutoDraw === 'function') {
+        thisComponent.setAutoDraw(false);
+      }
+    }
+    psychoJS.experiment.addData('fix.stopped', globalClock.getTime());
+    if (routineForceEnded) {
+        routineTimer.reset();} else if (fixMaxDurationReached) {
+        fixClock.add(fixMaxDuration);
+    } else {
+        fixClock.add(1.500000);
+    }
+    // Routines running outside a loop should always advance the datafile row
+    if (currentLoop === psychoJS.experiment) {
+      psychoJS.experiment.nextEntry(snapshot);
+    }
+    return Scheduler.Event.NEXT;
+  }
+}
+
+
 var stim_trialMaxDurationReached;
 var stim_trialMaxDuration;
 var stim_trialComponents;
@@ -1380,7 +1503,7 @@ function stim_trialRoutineBegin(snapshot) {
     // keep track of whether this Routine was forcibly ended
     routineForceEnded = false;
     stim_trialClock.reset(routineTimer.getTime());
-    routineTimer.add(8.000000);
+    routineTimer.add(5.000000);
     stim_trialMaxDurationReached = false;
     // update component parameters for each repeat
     stim_image.setImage(stim_file);
@@ -1397,7 +1520,6 @@ function stim_trialRoutineBegin(snapshot) {
     // keep track of which components have finished
     stim_trialComponents = [];
     stim_trialComponents.push(stim_image);
-    stim_trialComponents.push(text);
     
     for (const thisComponent of stim_trialComponents)
       if ('status' in thisComponent)
@@ -1407,7 +1529,6 @@ function stim_trialRoutineBegin(snapshot) {
 }
 
 
-var frameRemains;
 function stim_trialRoutineEachFrame() {
   return async function () {
     //--- Loop for each frame of Routine 'stim_trial' ---
@@ -1417,7 +1538,7 @@ function stim_trialRoutineEachFrame() {
     // update/draw components on each frame
     
     // *stim_image* updates
-    if (t >= 1.5 && stim_image.status === PsychoJS.Status.NOT_STARTED) {
+    if (t >= 0 && stim_image.status === PsychoJS.Status.NOT_STARTED) {
       // keep track of start time/frame for later
       stim_image.tStart = t;  // (not accounting for frame time here)
       stim_image.frameNStart = frameN;  // exact frame index
@@ -1430,7 +1551,7 @@ function stim_trialRoutineEachFrame() {
     if (stim_image.status === PsychoJS.Status.STARTED) {
     }
     
-    frameRemains = 1.5 + 6.5 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
+    frameRemains = 0 + 5 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
     if (stim_image.status === PsychoJS.Status.STARTED && t >= frameRemains) {
       // keep track of stop time/frame for later
       stim_image.tStop = t;  // not accounting for scr refresh
@@ -1438,31 +1559,6 @@ function stim_trialRoutineEachFrame() {
       // update status
       stim_image.status = PsychoJS.Status.FINISHED;
       stim_image.setAutoDraw(false);
-    }
-    
-    
-    // *text* updates
-    if (t >= 0.0 && text.status === PsychoJS.Status.NOT_STARTED) {
-      // keep track of start time/frame for later
-      text.tStart = t;  // (not accounting for frame time here)
-      text.frameNStart = frameN;  // exact frame index
-      
-      text.setAutoDraw(true);
-    }
-    
-    
-    // if text is active this frame...
-    if (text.status === PsychoJS.Status.STARTED) {
-    }
-    
-    frameRemains = 0.0 + 1.5 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
-    if (text.status === PsychoJS.Status.STARTED && t >= frameRemains) {
-      // keep track of stop time/frame for later
-      text.tStop = t;  // not accounting for scr refresh
-      text.frameNStop = frameN;  // exact frame index
-      // update status
-      text.status = PsychoJS.Status.FINISHED;
-      text.setAutoDraw(false);
     }
     
     // check for quit (typically the Esc key)
@@ -1508,7 +1604,7 @@ function stim_trialRoutineEnd(snapshot) {
         routineTimer.reset();} else if (stim_trialMaxDurationReached) {
         stim_trialClock.add(stim_trialMaxDuration);
     } else {
-        stim_trialClock.add(8.000000);
+        stim_trialClock.add(5.000000);
     }
     // Routines running outside a loop should always advance the datafile row
     if (currentLoop === psychoJS.experiment) {
